@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.20)
+project(HyperVox LANGUAGES CXX)
+
+add_executable(hypervox src/main.cpp)
+target_compile_features(hypervox PRIVATE cxx_std_20)
+target_compile_definitions(hypervox PRIVATE HYPERVOX_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/textures" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")
+
+if(WIN32)
+    target_compile_options(hypervox PRIVATE /W4 /permissive-)
+    target_link_libraries(hypervox PRIVATE user32 gdi32)
+else()
+    find_package(X11 REQUIRED)
+    target_compile_options(hypervox PRIVATE -Wall -Wextra -Wpedantic)
+    target_include_directories(hypervox PRIVATE ${X11_INCLUDE_DIR})
+    target_link_libraries(hypervox PRIVATE ${X11_LIBRARIES})
+endif()
+
+enable_testing()
+add_test(NAME hypervox_self_test COMMAND hypervox --self-test)
